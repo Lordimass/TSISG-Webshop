@@ -1,13 +1,7 @@
-import Stripe from "stripe";
-import dotenv from "dotenv";
-dotenv.config({path: ".env.netlify"});
+"use server";
 
-if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error("STRIPE_SECRET_KEY does not exist!")
-} 
-export let stripe: Stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-        apiVersion: '2025-08-27.basil'
-});
+import type Stripe from "stripe";
+import {stripe} from "@/lib/stripe/server.ts";
 
 /**
  * Fetch the Stripe product that matches a given SKU on Supabase.
@@ -18,7 +12,7 @@ export let stripe: Stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
  * @return The Stripe product, or undefined if no product was able to be found.
  */
 export async function fetchStripeProduct(
-    supabaseSKU: number,
+    supabaseSKU: number | string,
     stripeProds?: Stripe.Product[],
     stripeObj?: Stripe
 ): Promise<Stripe.Product | undefined> {

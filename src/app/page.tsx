@@ -9,6 +9,7 @@ export default async function Page() {
     // TODO: Products
     // TODO: public/_redirects
     // TODO: Glow Me! Redirects
+    // TODO: Sitemap
 
     const supabase = await createClient()
     const prods = await getGroupedProducts(supabase);

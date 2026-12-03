@@ -4,11 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others \"npm run startStripeListener\" \"next dev\"",
+    "dev": "next dev",
     "start": "next start",
     "build": "tsc -b && next build",
     "startStripeListener": "stripe listen --forward-to localhost:8888/api/stripeWebhook --events checkout.session.completed,refund.created",
-
     "lint": "eslint .",
     "update-stripe-products": "npm run update-netlify-env && npx tsx scripts/updateStripeProducts.ts",
     "update-netlify-env": "npx tsx scripts/getNetlifyEnv.ts",
@@ -22,8 +21,8 @@
     "@netlify/functions": "^3.0.4",
     "@next/third-parties": "^16.4.6",
     "@octokit/types": "^15.0.0",
-    "@stripe/react-stripe-js": "^3.6.0",
-    "@stripe/stripe-js": "^7.2.0",
+    "@stripe/react-stripe-js": "^6.2.0",
+    "@stripe/stripe-js": "^9.2.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.55.0",
     "ajv": "8.18.0",
@@ -53,7 +52,7 @@
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "sharp": "0.35.5",
-    "stripe": "^18.0.0"
+    "stripe": "^22.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",

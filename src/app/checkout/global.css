@@ -1,0 +1,9 @@
+.embedded-checkout {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  max-width: 800px;
+  min-width: min(100%, 800px);
+  border-radius: 20px;
+  margin: 20px;
+}
