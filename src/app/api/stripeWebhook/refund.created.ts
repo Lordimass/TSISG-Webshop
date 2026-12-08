@@ -2,7 +2,6 @@ import Stripe from "stripe";
 import {stripe} from "@/lib/stripe/server.ts";
 import {getCheckoutSessionItems} from "@/lib/functions/checkoutSessionUtils.ts";
 import {BasketProduct} from "@/lib";
-import {createClient} from "@/lib/supabase/server.ts";
 import {sendGA4Event} from "@/lib/ga/server.ts";
 import {GAItem} from "@/lib/types/ga.ts";
 
@@ -26,8 +25,7 @@ export async function handleRefundCreated(event: Stripe.RefundCreatedEvent) {
   }
 
   // Get the associated LineItems and Products compounded together.
-  const supabase = await createClient()
-  const lineItems: BasketProduct[] = await getCheckoutSessionItems(supabase, session.id);
+  const lineItems: BasketProduct[] = await getCheckoutSessionItems(session.id);
 
   // Extract client ID and session ID
   const client_id = session.metadata?.gaClientID;

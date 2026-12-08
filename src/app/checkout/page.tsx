@@ -73,9 +73,7 @@ export default function Page() {
         {canCheckout && !siteSettings.kill_switch?.enabled && currency && !!toast ? (
             <CheckoutFormProvider
                 stripe={stripePromise}
-                options={{
-                    clientSecret,
-                }}
+                options={{clientSecret}}
             >
                 <CheckoutPage clientSecret={clientSecret}/>
             </CheckoutFormProvider>
@@ -85,6 +83,8 @@ export default function Page() {
 
 function CheckoutPage({clientSecret}: {clientSecret: Promise<string>}) {
     const checkoutState = useCheckoutForm()
+
+    const hasCompletedShippingAddress = useRef(false);
 
     if (checkoutState.type === 'error') {
         return <div>Error: {checkoutState.error.message}</div>;
@@ -96,33 +96,35 @@ function CheckoutPage({clientSecret}: {clientSecret: Promise<string>}) {
         }
     }
 
+    async function onChange(e: StripeCheckoutFormChangeEvent): Promise<ResultAction> {
+        const { value, status } = e;
+        if (status.shippingAddress?.complete && !hasCompletedShippingAddress.current && checkoutState.type === "success") {
+            hasCompletedShippingAddress.current = true;
+            try {
+                await checkoutState.checkout.runServerUpdate(async () => {
+                    await updateShippingOptions(await clientSecret, value.shippingAddress!.address,);
+                })
+            } catch (error: any) {
+                if (!(error instanceof Error)) return {type: "reject"}
+                hasCompletedShippingAddress.current = false;
+                return {
+                    type: "reject",
+                    errorMessage:
+                        (error.message) ||
+                        "Something went wrong, please contact us for help!",
+                };
+            }
+            return { type: "accept" };
+        } else if (!status.shippingAddress?.complete && hasCompletedShippingAddress.current) {
+            hasCompletedShippingAddress.current = false;
+        }
+        return {type: "accept"}
+    }
+
     return <CheckoutForm
         className={"embedded-checkout"}
-        onChange={e => onChange(e, clientSecret)}
+        onChange={onChange}
         onLoadError={e => console.error(e.error)}
         onConfirm={onConfirm}
     />
-}
-
-async function onChange(e: StripeCheckoutFormChangeEvent, clientSecret: Promise<string>): Promise<ResultAction> {
-    console.log("Checkout Session Data:", JSON.stringify(e));
-
-    if (e.status.shippingAddress?.complete) {
-        const resp = await updateShippingOptions(
-            await clientSecret,
-            e.value.shippingAddress!.address,
-        );
-
-        if (resp.ok) {
-            return { type: "accept" };
-        } else {
-            return {
-                type: "reject",
-                errorMessage:
-                    (await resp.text()) ||
-                    "Something went wrong, please contact us for help!",
-            };
-        }
-    }
-    return {type: "accept"}
 }

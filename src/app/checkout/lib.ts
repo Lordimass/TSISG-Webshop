@@ -53,7 +53,7 @@ export async function updateShippingOptions(
     clientSecret: string,
     address: CheckoutFormAddress,
 ) {
-  return await fetch(
+  const resp = await fetch(
     window.location.origin + "/api/getShippingOptions",
     {
       method: "POST",
@@ -61,6 +61,10 @@ export async function updateShippingOptions(
       body: JSON.stringify({ clientSecret, address }),
     },
   );
+  if (resp.type === "error") {
+    throw new Error(await resp.text())
+  }
+  return resp;
 }
 
 export async function fetchStripePrices(): Promise<{ price: string; quantity: number }[]> {

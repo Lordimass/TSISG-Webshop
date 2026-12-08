@@ -1,16 +1,23 @@
 import Stripe from "stripe";
-import { stripe } from "./stripe.ts";
-import type { StripeProductMeta } from "@shared/types/stripeTypes.ts";
+import {stripe} from "./stripe.ts";
+import type {StripeProductMeta} from "@shared/types/stripeTypes.ts";
 
 export type StripeCompoundLineItem = {
     product: StripeProduct;
     lineItem: Stripe.LineItem;
 };
 
+export type StripeProductMeta = {
+    /** SKU of the product on Supabase. */
+    sku: number,
+    category_id: number,
+    category: string
+}
+
 export type StripeProduct = Omit<Stripe.Product, "metadata"> & { metadata: StripeProductMeta };
 
 export async function getCheckoutSessionItems(sessionId: string): Promise<StripeCompoundLineItem[]> {
-    const resp = await stripe.checkout.sessions.listLineItems(sessionId, {
+    const resp: {data: any[]} = await stripe.checkout.sessions.listLineItems(sessionId, {
         limit: 100
     });
     console.log(`Checkout Session Line Items: ${JSON.stringify(resp)}`)
@@ -20,11 +27,11 @@ export async function getCheckoutSessionItems(sessionId: string): Promise<Stripe
         if (!item.price) throw new Error("Line item is missing price!");
         return item.price.product as string;
     });
-    const products = await stripe.products.list({
+    const products: {data: StripeProduct[]} = await stripe.products.list({
         ids: productIDs
     });
 
-    // Map all products to their line items to form compound items
+    // Fetch supabase items associated with these line items
     return resp.data.map(lineItem => {
         const product = products.data.find(p => p.id === lineItem.price?.product);
         if (!product) throw new Error("Product not found");

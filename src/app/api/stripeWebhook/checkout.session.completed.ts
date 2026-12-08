@@ -9,7 +9,6 @@ export default async function handleCheckoutSessionCompleted(
 ) {
     const supabase = await createServiceRoleClient();
     const lineItems: BasketProduct[] = await getCheckoutSessionItems(
-        supabase,
         event.data.object.id,
     );
 
